@@ -32,7 +32,8 @@
     const cache = new Map();
     function fetchPage(page) {
         if (!cache.has(page)) {
-            const p = fetch('templates/' + page + '.html')
+            // no-cache = revalidate with the server (a cheap 304), so edits show up after a deploy
+            const p = fetch('templates/' + page + '.html', { cache: 'no-cache' })
                 .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
                 .catch(err => { cache.delete(page); throw err; });
             cache.set(page, p);
@@ -40,10 +41,15 @@
         return cache.get(page);
     }
 
-    const ERROR_HTML =
-        '<div class="page"><header class="page-head"><h1 class="reveal">Page unavailable</h1>' +
-        '<p class="page-intro reveal">This section could not be loaded. If you opened the file directly, ' +
-        'serve the folder over http, for example <code>python -m http.server</code>.</p></header></div>';
+    // Shown when a template fails to load (offline, or a bad deploy). Visitors get a retry
+    // and the two things they most likely came for, without any developer jargon.
+    const errorHtml = page =>
+        '<div class="page"><header class="page-head"><h1 class="reveal">This section didn\u2019t load.</h1>' +
+        '<p class="page-intro reveal">Check your connection and try again. You can still open the resume or send an email.</p></header>' +
+        '<div class="actions reveal">' +
+        '<button class="btn btn-primary" type="button" data-retry="' + page + '">Try again</button>' +
+        '<a class="btn" href="templates/Resume.pdf" target="_blank" rel="noopener">Open resume (PDF)</a>' +
+        '<a class="btn" href="mailto:' + EMAIL + '">Email Justin</a></div></div>';
 
     function runScripts(root) {
         $$('script', root).forEach(old => {
@@ -84,7 +90,7 @@
             [html] = await Promise.all([fetchPage(page), leaving]);
         } catch (err) {
             console.error('Could not load ' + page, err);
-            html = ERROR_HTML;
+            html = errorHtml(page);
         }
         if (mine !== token) return;
 
@@ -94,6 +100,7 @@
         content.innerHTML = html;
         runScripts(content);
         current = page;
+        document.body.dataset.page = page;
         document.title = TITLES[page];
         content.classList.remove('is-leaving');
 
@@ -147,6 +154,15 @@
         go(r.page, false, r.item);
     });
 
+    // "Try again" on the load-failure page
+    content.addEventListener('click', e => {
+        const b = e.target.closest('[data-retry]');
+        if (!b) return;
+        cache.delete(b.dataset.retry);
+        current = null;
+        go(b.dataset.retry);
+    });
+
     // Skip link should focus content, not change the route
     $('[data-skip]').addEventListener('click', e => { e.preventDefault(); content.focus(); });
 
@@ -198,84 +214,43 @@
     window.addEventListener('resize', realign);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(realign);
 
+    // On narrow screens the tab strip scrolls: fade whichever edge has more tabs past it
+    const fadeTabs = () => {
+        nav.classList.toggle('fade-r', nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+        nav.classList.toggle('fade-l', nav.scrollLeft > 2);
+    };
+    nav.addEventListener('scroll', fadeTabs, { passive: true });
+    window.addEventListener('resize', fadeTabs);
+    requestAnimationFrame(fadeTabs);
+
     /* ------------------------------------------------------------------
        Enhancers for injected content
        ------------------------------------------------------------------ */
     function enhance(root) {
         $$('.reveal', root).forEach((el, i) => el.style.setProperty('--i', Math.min(i, 14)));
-        counters(root);
-        scramblers(root);
         filters(root);
         expanders(root);
         skillSearch(root);
         copyButtons(root);
+        heroArt(root);
+        resumeFrame(root);
     }
 
-    // Count-up numbers
-    function counters(root) {
-        $$('[data-count]', root).forEach(el => {
-            const target = parseFloat(el.dataset.count);
-            const fmt = n => Math.round(n).toLocaleString('en-US');
-            if (reduce.matches) { el.textContent = fmt(target); return; }
-            const start = performance.now() + 250;
-            const dur = 1500;
-            el.textContent = '0';
-            const tick = t => {
-                if (!el.isConnected) return;
-                const k = Math.max(0, Math.min(1, (t - start) / dur));
-                el.textContent = fmt(target * (1 - Math.pow(1 - k, 4)));
-                if (k < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-        });
+    // Home hero: the fiber-transfer globe from the Projects tab
+    function heroArt(root) {
+        if (!window.ProjectArt) return;
+        $$('[data-art]', root).forEach(el => ProjectArt.mount(el, el.dataset.art, { fill: true }));
     }
 
-    // Text scramble that cycles through phrases
-    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_=+*';
-    function scrambleTo(el, text) {
-        return new Promise(resolve => {
-            const from = el.textContent;
-            const len = Math.max(from.length, text.length);
-            const q = [];
-            for (let i = 0; i < len; i++) {
-                const start = Math.floor(Math.random() * 14);
-                q.push({ from: from[i] || '', to: text[i] || '', start, end: start + 8 + Math.floor(Math.random() * 14), ch: '' });
-            }
-            let frame = 0;
-            const step = () => {
-                if (!el.isConnected) return resolve();
-                let out = '', done = 0;
-                for (const c of q) {
-                    if (frame >= c.end) { done++; out += esc(c.to); }
-                    else if (frame >= c.start) {
-                        if (!c.ch || Math.random() < 0.3) c.ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-                        out += '<span class="glyph">' + c.ch + '</span>';
-                    } else out += esc(c.from);
-                }
-                el.innerHTML = out;
-                if (done === q.length) { el.textContent = text; resolve(); }
-                else { frame++; requestAnimationFrame(step); }
-            };
-            step();
-        });
-    }
-
-    function scramblers(root) {
-        $$('[data-scramble]', root).forEach(el => {
-            const phrases = el.dataset.scramble.split('|');
-            if (reduce.matches || phrases.length < 2) return;
-            let i = 0;
-            const loop = async () => {
-                if (!el.isConnected) return;
-                await new Promise(r => setTimeout(r, 2800));
-                if (!el.isConnected) return;
-                if (document.hidden) return loop();
-                i = (i + 1) % phrases.length;
-                await scrambleTo(el, phrases[i]);
-                loop();
-            };
-            scrambleTo(el, phrases[0]).then(loop);
-        });
+    // Resume viewer: show a loading note until the PDF has rendered
+    function resumeFrame(root) {
+        const wrap = $('[data-resume-frame]', root);
+        if (!wrap) return;
+        const frame = $('iframe', wrap);
+        wrap.classList.add('is-loading');
+        const done = () => wrap.classList.remove('is-loading');
+        frame.addEventListener('load', done, { once: true });
+        setTimeout(done, 6000);   // never leave the frame hidden if load doesn't fire
     }
 
     // Segmented filter (projects)
@@ -307,6 +282,7 @@
                 const animated = morph(() => {
                     setOpen(list, null);
                     items.forEach(it => { it.hidden = !(f === 'all' || it.dataset.cat === f); });
+                    balance(list);
                 });
                 if (!animated) {
                     let n = 0;
@@ -332,6 +308,15 @@
         return t;
     }
 
+    // Two cards per row leaves a hole when an odd number are showing: stretch the last one
+    function balance(list) {
+        const cards = $$('.project', list);
+        cards.forEach(c => c.classList.remove('is-wide'));
+        if (list.classList.contains('has-open')) return;
+        const shown = cards.filter(c => !c.hidden);
+        if (shown.length % 2 === 1) shown[shown.length - 1].classList.add('is-wide');
+    }
+
     // Open one project card (or none); the rest shrink to compact tiles
     function setOpen(list, card) {
         $$('.project', list).forEach(c => {
@@ -343,6 +328,7 @@
             $('.btn-label', btn).textContent = open ? 'Close' : 'Details';
         });
         list.classList.toggle('has-open', !!card);
+        balance(list);
 
         // themed background drawing for the open card only
         if (window.ProjectArt) {
@@ -360,6 +346,7 @@
             c.style.viewTransitionName = 'project-' + i;
             c.style.viewTransitionClass = 'project';
         });
+        balance(list);
 
         const idOf = card => { const d = $('.details', card); return d ? d.id.replace(/^d-/, '') : ''; };
 
@@ -498,6 +485,15 @@
 
     const COMMANDS = [
         ...ORDER.map(p => ({ group: 'Pages', label: p[0].toUpperCase() + p.slice(1), hint: 'Go to', run: () => navigate(p) })),
+        ...[
+            ['transfer', 'Zero-Trust Data Transfer Platform'],
+            ['geo', 'Geospatial Infrastructure Analytics'],
+            ['ddp', 'Drone Dominance Program Website'],
+            ['cds', 'CDS3 Pipeline & Snowball Edge Tooling'],
+            ['elder', 'Insider Threat Knowledge Graph'],
+            ['eeg', 'Wearable EEG Sleep Headband'],
+            ['pump', 'Linear Peristaltic Infusion Pump']
+        ].map(([id, label]) => ({ group: 'Projects', label, hint: 'Open', run: () => navigate('projects', id) })),
         { group: 'Actions', label: 'Copy email address', hint: EMAIL, run: () => navigator.clipboard.writeText(EMAIL).then(() => toast('Copied ' + EMAIL), () => toast(EMAIL)) },
         { group: 'Actions', label: 'Send an email', hint: 'mailto', run: () => { location.href = 'mailto:' + EMAIL; } },
         { group: 'Actions', label: 'Open resume PDF', hint: 'New tab', run: () => window.open('templates/Resume.pdf', '_blank', 'noopener') },
@@ -518,7 +514,7 @@
             html += '<li id="cmd-' + i + '" role="option" class="palette-item" data-i="' + i + '" aria-selected="' + (i === sel) + '">' +
                 '<span>' + esc(c.label) + '</span><span class="palette-hint">' + esc(c.hint) + '</span></li>';
         });
-        if (!shown.length) html = '<li class="palette-empty" role="presentation">No results</li>';
+        if (!shown.length) html = '<li class="palette-empty" role="presentation">No matches for \u201c' + esc(pInput.value.trim()) + '\u201d. Try \u201cresume\u201d, \u201cemail\u201d or a project name.</li>';
         pList.innerHTML = html;
         pInput.setAttribute('aria-activedescendant', shown.length ? 'cmd-' + sel : '');
         const active = $('[aria-selected="true"]', pList);
@@ -563,14 +559,6 @@
         }
     });
 
-    /* ------------------------------------------------------------------
-       Footer clock
-       ------------------------------------------------------------------ */
-    const clock = $('[data-clock]');
-    const fmtTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' });
-    const tickClock = () => { clock.textContent = fmtTime.format(new Date()); };
-    tickClock();
-    setInterval(tickClock, 15000);
     $('#year').textContent = new Date().getFullYear();
 
     /* ------------------------------------------------------------------
@@ -640,11 +628,14 @@
             raf = requestAnimationFrame(frame);
         }
 
-        function start() { if (running || reduce.matches) return; running = true; raf = requestAnimationFrame(frame); }
+        // Off on Home, where the hero globe takes over; fades via CSS on body[data-page]
+        let active = true;
+        function start() { if (running || reduce.matches || !active || document.hidden) return; running = true; raf = requestAnimationFrame(frame); }
         function stop() { running = false; cancelAnimationFrame(raf); }
+        window.__bgActive = on => { active = on; on ? start() : stop(); };
 
         window.addEventListener('resize', resize);
-        window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (reduce.matches) draw(); }, { passive: true });
+        window.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (reduce.matches && active) draw(); }, { passive: true });
         document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
         document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
         reduce.addEventListener('change', () => reduce.matches ? (stop(), draw()) : start());

@@ -1,12 +1,16 @@
 <!-- templates/home.html -->
 <div class="page page-home">
     <section class="hero">
-        <p class="eyebrow reveal"><span class="live-dot" aria-hidden="true"></span>Currently at TENICA Global Solutions</p>
+        <!-- the satellite globe from the geospatial project, drawn by project-art.js -->
+        <div class="hero-art" data-art="geo" aria-hidden="true"></div>
+
         <h1 class="hero-name reveal">Justin Tran</h1>
-        <p class="hero-role reveal">
-            <span class="sr-only">Full stack data scientist and software engineer.</span>
-            <span aria-hidden="true"><span class="role-prefix">~/</span> <span data-scramble="Full stack data scientist|Software engineer|Cloud &amp; data infrastructure|Geospatial &amp; graph analytics|Zero-trust systems">Full stack data scientist</span><span class="caret"></span></span>
-        </p>
+        <p class="hero-role reveal">Full stack data scientist &amp; software engineer</p>
+        <ul class="hero-meta reveal" aria-label="Credentials">
+            <li>Active Top Secret clearance</li>
+            <li>TENICA Global Solutions</li>
+            <li>Centreville, VA</li>
+        </ul>
         <p class="hero-lede reveal">
             I design and build cloud data platforms, geospatial analytics tools and AI assistants for defense
             programs, from the infrastructure and identity layer up to the interface operators use every day.
@@ -19,10 +23,10 @@
     </section>
 
     <dl class="stats">
-        <div class="card stat spot reveal"><dt><span data-count="2">2</span>+ PB</dt><dd>of data moved across cloud and edge sites for DoW operations</dd></div>
-        <div class="card stat spot reveal"><dt><span data-count="10">10</span> Gbps</dt><dd>link saturated by the multi-cloud transfer engine</dd></div>
-        <div class="card stat spot reveal"><dt><span data-count="2">2</span>M+</dt><dd>graph node-edge associations built and validated</dd></div>
-        <div class="card stat spot reveal"><dt>$<span data-count="1">1</span>B</dt><dd>Department of War program, public website architected end to end</dd></div>
+        <div class="card stat reveal"><dt>2+ PB</dt><dd>of data moved across cloud and edge sites for Department of War operations</dd></div>
+        <div class="card stat reveal"><dt>10 Gbps</dt><dd>link saturated by the multi-cloud transfer engine I built</dd></div>
+        <div class="card stat reveal"><dt>2M+</dt><dd>graph node-edge associations built and validated</dd></div>
+        <div class="card stat reveal"><dt>$1B</dt><dd>Department of War program. I designed and built its public website.</dd></div>
     </dl>
 
     <section class="block">
@@ -33,21 +37,21 @@
         <div class="grid-3">
             <a class="card spot work-card reveal" href="#projects/transfer">
                 <span class="card-kicker">Data infrastructure</span>
-                <span class="card-arrow" aria-hidden="true">&nearr;</span>
+                <span class="card-arrow" aria-hidden="true">&rarr;</span>
                 <h3>Zero-trust data transfer platform</h3>
-                <p>Moves 100TB+ a day across AWS S3, Azure Blob Storage and on-premises edge systems, with a CesiumJS monitoring globe and a Bedrock assistant.</p>
+                <p>Moves 100TB+ a day across AWS S3, Azure Blob Storage and on-premises edge systems, with a 3D globe for monitoring transfers and an AI assistant.</p>
                 <ul class="chips"><li>AWS</li><li>Flask</li><li>Bedrock</li><li>CesiumJS</li></ul>
             </a>
             <a class="card spot work-card reveal" href="#projects/geo">
                 <span class="card-kicker">Geospatial &middot; Graph</span>
-                <span class="card-arrow" aria-hidden="true">&nearr;</span>
+                <span class="card-arrow" aria-hidden="true">&rarr;</span>
                 <h3>Infrastructure analytics on a 3D globe</h3>
-                <p>Maps power, telecom and fiber networks in Neo4j and simulates cascading failures, with natural-language Cypher queries.</p>
+                <p>Maps power, telecom and fiber networks in a graph database and simulates cascading failures, with questions answered in plain English.</p>
                 <ul class="chips"><li>Neo4j</li><li>CesiumJS</li><li>D3.js</li></ul>
             </a>
             <a class="card spot work-card reveal" href="#projects/ddp">
                 <span class="card-kicker">Web &middot; Public site</span>
-                <span class="card-arrow" aria-hidden="true">&nearr;</span>
+                <span class="card-arrow" aria-hidden="true">&rarr;</span>
                 <h3>Drone Dominance Program website</h3>
                 <p>Designed, built and deployed the public site for a $1 billion Department of War initiative, served worldwide through CloudFront.</p>
                 <ul class="chips"><li>JavaScript</li><li>CloudFront</li><li>UI/UX</li></ul>

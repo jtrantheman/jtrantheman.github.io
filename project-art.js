@@ -113,9 +113,11 @@
     const SCENES = {};
 
     /* 1. Data transfer: fiber paths across a globe, one lit with a moving pulse */
-    SCENES.transfer = (w, h) => {
+    SCENES.transfer = (w, h, opts = {}) => {
         const narrow = w < 700;
-        const g = narrow
+        const g = opts.fill
+            ? { cx: w * 0.5, cy: h * 0.5, R: Math.min(w, h) * 0.4, rot: 0, tilt: 0.38 }
+            : narrow
             ? { cx: w * 0.62, cy: h * 0.52, R: Math.min(w * 0.5, h * 0.42), rot: 0, tilt: 0.38 }
             : { cx: w * 0.75, cy: h * 0.56, R: Math.min(h * 0.46, w * 0.25), rot: 0, tilt: 0.38 };
 
@@ -161,8 +163,9 @@
                 ctx.strokeStyle = ink(0.3); ctx.lineWidth = 1.2;
                 ctx.beginPath(); poly(ctx, P.pts, g); ctx.stroke();
 
-                const prog = (t - start) / (CYCLE * 0.72);       // 0 -> ~1.4
-                const k1 = Math.min(N, Math.floor(prog * N)), k0 = Math.max(0, k1 - 18);
+                // rAF timestamps can trail performance.now() slightly, so never go below 0
+                const prog = Math.max(0, (t - start) / (CYCLE * 0.72));   // 0 -> ~1.4
+                const k1 = clamp(Math.floor(prog * N), 0, N), k0 = Math.max(0, k1 - 18);
                 ctx.lineWidth = 1.8; ctx.lineCap = 'round';
                 for (let k = k0; k < k1; k++) {
                     const a = rotate(P.pts[k], g.rot, g.tilt), b = rotate(P.pts[k + 1], g.rot, g.tilt);
@@ -197,9 +200,12 @@
     };
 
     /* 2. Infrastructure: globe with networks on the surface and satellites in orbit */
-    SCENES.geo = (w, h) => {
+    SCENES.geo = (w, h, opts = {}) => {
         const narrow = w < 700;
-        const g = narrow
+        // fill: centred, sized so the outermost orbit (1.55 R) stays inside the host
+        const g = opts.fill
+            ? { cx: w * 0.5, cy: h * 0.5, R: Math.min(w, h) * 0.3, rot: 0, tilt: 0.32 }
+            : narrow
             ? { cx: w * 0.6, cy: h * 0.5, R: Math.min(w * 0.32, h * 0.3), rot: 0, tilt: 0.32 }
             : { cx: w * 0.74, cy: h * 0.52, R: Math.min(h * 0.34, w * 0.19), rot: 0, tilt: 0.32 };
         const rand = rng(11);
@@ -577,6 +583,124 @@
         };
     };
 
+    /* 7. Elder Research: an insider-threat knowledge graph. People, devices,
+          files and email are linked; one person is flagged and the analyst's
+          traversal lights a path from them to a file leaving the network. */
+    SCENES.elder = (w, h) => {
+        const narrow = w < 700;
+        const x0 = narrow ? w * 0.06 : w * 0.5, x1 = w * 0.96, y0 = h * 0.1, y1 = h * 0.9;
+        const rand = rng(23);
+        const TYPES = ['person', 'device', 'file', 'email'];
+        const nodes = [];
+        // people first, then the things they touch, clustered around them
+        const people = narrow ? 7 : 9;
+        for (let i = 0; i < people; i++) {
+            nodes.push({ t: 'person', x: x0 + (x1 - x0) * (0.1 + rand() * 0.8), y: y0 + (y1 - y0) * (0.1 + rand() * 0.8), links: [], ph: rand() * TAU });
+        }
+        for (let i = 0; i < people; i++) {
+            const p = nodes[i], n = 3 + Math.floor(rand() * 3);
+            for (let k = 0; k < n; k++) {
+                const a = rand() * TAU, d = 28 + rand() * 46;
+                nodes.push({ t: TYPES[1 + Math.floor(rand() * 3)], x: p.x + Math.cos(a) * d, y: p.y + Math.sin(a) * d * 0.8, links: [], ph: rand() * TAU });
+                const j = nodes.length - 1;
+                p.links.push(j); nodes[j].links.push(i);
+            }
+        }
+        // a few relationships between people and shared resources
+        for (let i = 0; i < people; i++) {
+            const j = Math.floor(rand() * people);
+            if (j !== i && !nodes[i].links.includes(j)) { nodes[i].links.push(j); nodes[j].links.push(i); }
+            const r = people + Math.floor(rand() * (nodes.length - people));
+            if (!nodes[i].links.includes(r)) { nodes[i].links.push(r); nodes[r].links.push(i); }
+        }
+        // gentle repulsion so labels-free glyphs don't overlap, kept inside the box
+        for (let it = 0; it < 90; it++) {
+            for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+                const a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy + 0.01;
+                if (d2 < 900) { const f = (900 - d2) / 900 * 0.6, d = Math.sqrt(d2); a.x += dx / d * f; a.y += dy / d * f; b.x -= dx / d * f; b.y -= dy / d * f; }
+            }
+            for (const n of nodes) { n.x = clamp(n.x, x0, x1); n.y = clamp(n.y, y0, y1); }
+        }
+        const edges = [];
+        nodes.forEach((n, i) => n.links.forEach(j => { if (j > i) edges.push([i, j]); }));
+
+        // breadth-first path from a person to an email node (exfiltration)
+        function pathFrom(s) {
+            const prev = new Map([[s, -1]]), q = [s];
+            while (q.length) {
+                const u = q.shift();
+                if (nodes[u].t === 'email' && u !== s) {
+                    const out = []; for (let v = u; v !== -1; v = prev.get(v)) out.unshift(v);
+                    return out.length >= 3 ? out : null;
+                }
+                for (const v of nodes[u].links) if (!prev.has(v)) { prev.set(v, u); q.push(v); }
+            }
+            return null;
+        }
+        let suspect = 0, path = null, start = -Infinity;
+        const CYCLE = 4.5;
+        function pick(t) {
+            for (let k = 0; k < 12; k++) {
+                const s = Math.floor(Math.random() * people), p = pathFrom(s);
+                if (p && p.length <= 6) { suspect = s; path = p; start = t; return; }
+            }
+            start = t;
+        }
+
+        function glyph(ctx, n, a, size) {
+            ctx.fillStyle = ink(a); ctx.strokeStyle = ink(a);
+            if (n.t === 'person') { ctx.beginPath(); ctx.arc(n.x, n.y, size * 1.25, 0, TAU); ctx.fill(); }
+            else if (n.t === 'device') ctx.strokeRect(n.x - size, n.y - size, size * 2, size * 2);
+            else if (n.t === 'file') { ctx.beginPath(); ctx.moveTo(n.x, n.y - size * 1.2); ctx.lineTo(n.x + size, n.y); ctx.lineTo(n.x, n.y + size * 1.2); ctx.lineTo(n.x - size, n.y); ctx.closePath(); ctx.stroke(); }
+            else { ctx.beginPath(); ctx.arc(n.x, n.y, size, 0, TAU); ctx.stroke(); }
+        }
+
+        return {
+            draw(ctx, t) {
+                if (t - start > CYCLE) pick(t);
+                const onPath = new Set(path || []);
+
+                ctx.lineWidth = 0.8; ctx.strokeStyle = ink(0.12);
+                ctx.beginPath();
+                for (const [i, j] of edges) { ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); }
+                ctx.stroke();
+
+                // traversal: each hop lights in turn, with a pulse travelling along it
+                if (path) {
+                    const prog = (t - start) / (CYCLE * 0.7) * (path.length - 1);
+                    ctx.lineWidth = 1.5;
+                    for (let k = 0; k < path.length - 1; k++) {
+                        const a = nodes[path[k]], b = nodes[path[k + 1]], s = clamp(prog - k, 0, 1);
+                        if (s <= 0) break;
+                        ctx.strokeStyle = ink(0.7);
+                        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s); ctx.stroke();
+                        if (s < 1) glowDot(ctx, a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s, 1.8, 0.95);
+                    }
+                    // the end of the path: data leaving through email
+                    if (prog >= path.length - 1) {
+                        const e = nodes[path[path.length - 1]], k = clamp((prog - (path.length - 1)) / 0.8, 0, 1);
+                        ctx.strokeStyle = ink(0.5 * (1 - k)); ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.arc(e.x, e.y, 5 + k * 16, 0, TAU); ctx.stroke();
+                    }
+                }
+
+                for (let i = 0; i < nodes.length; i++) {
+                    const n = nodes[i], lit = onPath.has(i);
+                    const breathe = 0.04 * Math.sin(t * 1.3 + n.ph);
+                    glyph(ctx, n, lit ? 0.95 : (n.t === 'person' ? 0.55 : 0.35) + breathe, n.t === 'person' ? 2.6 : 2.2);
+                }
+
+                // the flagged person: a slow double ring
+                const s = nodes[suspect];
+                for (let r = 0; r < 2; r++) {
+                    const k = ((t * 0.6 + r * 0.5) % 1);
+                    ctx.strokeStyle = ink(0.45 * (1 - k)); ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, 6 + k * 18, 0, TAU); ctx.stroke();
+                }
+            }
+        };
+    };
+
     /* ======================================================================
        Mounting
        ====================================================================== */
@@ -585,7 +709,8 @@
         if (c) { c._stop && c._stop(); c.remove(); }
     }
 
-    function mount(card, id) {
+    // opts.fill: centre the drawing in the host instead of the card layout (used by the Home hero)
+    function mount(card, id, opts = {}) {
         const existing = card.querySelector(':scope > .project-art');
         if (existing && existing.dataset.scene === id) return;
         unmount(card);
@@ -618,7 +743,7 @@
             const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
             canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            scene = make(w, h);
+            scene = make(w, h, opts);
             if (reduce.matches && scene.settle) scene.settle();
             render(reduce.matches ? STILL_T : (performance.now() - t0) / 1000, 1 / 60);
         }
