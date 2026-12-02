@@ -1,7 +1,6 @@
 <!-- templates/resume.html -->
 <div class="page">
     <header class="page-head">
-        <p class="eyebrow reveal">Resume</p>
         <h1 class="reveal">Resume.</h1>
         <p class="page-intro reveal resume-note-desktop">The full PDF is below. If it doesn't display on your device, open or download it directly.</p>
         <p class="page-intro reveal resume-note-touch">Open the PDF to read every page, or download a copy.</p>
@@ -12,7 +11,8 @@
         <a class="btn" href="templates/Resume.pdf" download="Justin-Tran-Resume.pdf">Download</a>
     </div>
 
-    <div class="card resume-frame-wrap reveal">
+    <div class="card resume-frame-wrap reveal" data-resume-frame>
+        <p class="resume-loading" aria-hidden="true">Loading resume&hellip;</p>
         <iframe class="resume-frame" src="templates/Resume.pdf#view=FitH&amp;toolbar=1" title="Justin Tran resume (PDF)"></iframe>
     </div>
 </div>

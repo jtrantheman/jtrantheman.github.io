@@ -1,22 +1,21 @@
-﻿<!-- templates/projects.html -->
+<!-- templates/projects.html -->
 <div class="page">
     <header class="page-head">
-        <p class="eyebrow reveal">Projects</p>
         <h1 class="reveal">Things I've built.</h1>
-        <p class="page-intro reveal">Systems shipped at TENICA Global Solutions, plus engineering projects from UVA. Open any card for the details.</p>
+        <p class="page-intro reveal">Systems shipped at TENICA Global Solutions and Elder Research, plus engineering projects from UVA. Open any card for the details.</p>
     </header>
 
     <div class="seg reveal" role="group" aria-label="Filter projects" data-filter-group="#project-list">
         <span class="seg-pill" aria-hidden="true"></span>
-        <button type="button" data-filter="all" aria-pressed="true">All <span>6</span></button>
-        <button type="button" data-filter="pro" aria-pressed="false">Professional <span>4</span></button>
+        <button type="button" data-filter="all" aria-pressed="true">All <span>7</span></button>
+        <button type="button" data-filter="pro" aria-pressed="false">Professional <span>5</span></button>
         <button type="button" data-filter="academic" aria-pressed="false">Academic <span>2</span></button>
     </div>
 
     <div class="grid-2" id="project-list">
         <article class="card spot project reveal" data-cat="pro">
             <div class="project-top"><span class="card-kicker">Data infrastructure</span><span class="project-meta">TENICA Global Solutions</span></div>
-            <h3>Zero-Trust Data Transfer Platform</h3>
+            <h2>Zero-Trust Data Transfer Platform</h2>
             <p>A distributed data transfer and infrastructure management platform on AWS for operations across multiple classification levels. It moves 100TB+ a day between S3, Azure Blob Storage and on-premises edge systems, with a CesiumJS transfer globe, real-time monitoring, Jira and SNS alerts, cost tracking and an Amazon Bedrock assistant.</p>
             <div class="details" id="d-transfer"><div>
                 <ul class="bullets">
@@ -34,7 +33,7 @@
 
         <article class="card spot project reveal" data-cat="pro">
             <div class="project-top"><span class="card-kicker">Geospatial &middot; Graph</span><span class="project-meta">TENICA Global Solutions</span></div>
-            <h3>Geospatial Infrastructure Analytics</h3>
+            <h2>Geospatial Infrastructure Analytics</h2>
             <p>A multi-classification platform for visualizing critical infrastructure networks, including power grids, telecommunications, fiber lines, substations and transmission corridors, on a 3D CesiumJS globe.</p>
             <div class="details" id="d-geo"><div>
                 <ul class="bullets">
@@ -52,7 +51,7 @@
 
         <article class="card spot project reveal" data-cat="pro">
             <div class="project-top"><span class="card-kicker">Web &middot; Public site</span><span class="project-meta">TENICA Global Solutions</span></div>
-            <h3>Drone Dominance Program Website</h3>
+            <h2>Drone Dominance Program Website</h2>
             <p>The public website for the <a class="inline-link" href="https://dronedominance.mil/" target="_blank" rel="noopener">Drone Dominance Program</a>, a $1 billion Department of War initiative to field 200,000+ autonomous drones across combat units.</p>
             <div class="details" id="d-ddp"><div>
                 <ul class="bullets">
@@ -72,7 +71,7 @@
 
         <article class="card spot project reveal" data-cat="pro">
             <div class="project-top"><span class="card-kicker">Cross-domain &middot; Edge</span><span class="project-meta">TENICA Global Solutions</span></div>
-            <h3>CDS3 Pipeline &amp; Snowball Edge Tooling</h3>
+            <h2>CDS3 Pipeline &amp; Snowball Edge Tooling</h2>
             <p>Secure data movement for disconnected and cross-domain environments: a diode-compliant transfer pipeline and automated provisioning for AWS Snowball Edge devices.</p>
             <div class="details" id="d-cds"><div>
                 <ul class="bullets">
@@ -86,9 +85,27 @@
             </div>
         </article>
 
+        <article class="card spot project reveal" data-cat="pro">
+            <div class="project-top"><span class="card-kicker">Knowledge graphs &middot; AI</span><span class="project-meta">Elder Research Inc.</span></div>
+            <h2>Insider Threat Knowledge Graph</h2>
+            <p>Graph databases and a GPT-4 chatbot that help analysts trace how people, devices, files and email connect during insider threat investigations, built on the CMU Insider Threat Dataset.</p>
+            <div class="details" id="d-elder"><div>
+                <ul class="bullets">
+                    <li><strong>Ontology:</strong> designed custom ontologies from the CMU Insider Threat Dataset to model entity relationships, and built them into JanusGraph and Neo4j knowledge graphs.</li>
+                    <li><strong>Ingestion:</strong> engineered a pipeline that built and validated over 2,000,000 node-edge associations using Gremlin, Python, GraphSON and PostgreSQL.</li>
+                    <li><strong>Chatbot:</strong> on an 8-person agile team, shipped a production chatbot using the GPT-4 API, Neo4j for graph-backed context retrieval, LangChain for orchestration and Streamlit for the interface.</li>
+                    <li><strong>Analysis:</strong> produced interactive NetworkX visualizations of entity relationships, clusters and traversal paths for analysts during threat investigations.</li>
+                </ul>
+            </div></div>
+            <div class="project-foot">
+                <ul class="chips"><li>Neo4j</li><li>JanusGraph</li><li>Gremlin</li><li>GPT-4</li><li>LangChain</li></ul>
+                <button class="btn btn-sm expand-btn" type="button" data-expand aria-expanded="false" aria-controls="d-elder"><span class="btn-label">Details</span><span class="plus" aria-hidden="true"></span></button>
+            </div>
+        </article>
+
         <article class="card spot project reveal" data-cat="academic">
             <div class="project-top"><span class="card-kicker">Medical device</span><span class="project-meta">2023 &ndash; 24</span></div>
-            <h3>Wearable EEG Sleep Headband</h3>
+            <h2>Wearable EEG Sleep Headband</h2>
             <p>Capstone with Sequoia Neurovitality: a headband that detects slow-wave sleep from EEG and plays pink noise in sync with sleep cycles, a non-drug intervention for Alzheimer's disease.</p>
             <div class="details" id="d-eeg"><div>
                 <ul class="bullets">
@@ -105,7 +122,7 @@
 
         <article class="card spot project reveal" data-cat="academic">
             <div class="project-top"><span class="card-kicker">Hardware</span><span class="project-meta">Fall 2021</span></div>
-            <h3>Linear Peristaltic Infusion Pump</h3>
+            <h2>Linear Peristaltic Infusion Pump</h2>
             <p>BME Design and Discovery at UVA. A fully working infusion pump, taken from concept to prototype.</p>
             <div class="details" id="d-pump"><div>
                 <ul class="bullets">
