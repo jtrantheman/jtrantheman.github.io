@@ -1,150 +1,18 @@
-<div>
-    <h2 class="display-4 text-center mb-4">My Resume</h2>
-    
-    <div class="container">
-        <div class="row mb-4">
-            <div class="col-12 text-center">
-                <!-- Resume Download Link -->
-                <a href="templates/Resume.pdf" class="btn btn-light btn-md rounded-pill"target="_blank">
-                    <i class="bi bi-download"></i> View Resume
-                </a>                
-            </div>
-        </div>
+<!-- templates/resume.html -->
+<div class="page">
+    <header class="page-head">
+        <p class="eyebrow reveal">Resume</p>
+        <h1 class="reveal">Resume.</h1>
+        <p class="page-intro reveal resume-note-desktop">The full PDF is below. If it doesn't display on your device, open or download it directly.</p>
+        <p class="page-intro reveal resume-note-touch">Open the PDF to read every page, or download a copy.</p>
+    </header>
 
-        <!-- Optional Sections for Career Overview, Education, and Skills -->
-        <div class="row">
-            <h4 class="lead text-center mb-4">
-                Explore my career journey and achievements!<br><span style="font-weight: bold;">Click</span> on any of the cards below to dive deeper into the details.            </h4>
-            <div class="col-md-4 mb-4">
-                <div class="card shadow-sm">
-                    <div class="card-body resume" id="education">
-                        <h4 class="card-title">Education</h4>
-                        <ul>
-                            <li>B.S. in Biomedical Engineering, University of Virginia</li>
-                            <li>Data Science Coursework and Certifications (Coursera, etc.)</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+    <div class="actions reveal">
+        <a class="btn btn-primary" href="templates/Resume.pdf" target="_blank" rel="noopener">Open PDF <span class="arrow" aria-hidden="true">&nearr;</span></a>
+        <a class="btn" href="templates/Resume.pdf" download="Justin-Tran-Resume.pdf">Download</a>
+    </div>
 
-            <div class="col-md-4 mb-4">
-                <div class="card shadow-sm">
-                    <div class="card-body resume" id="experience">
-                        <h4 class="card-title">Work Experience</h4>
-                        <ul>
-                            <li>Full Stack Data Scientist, Defense Contractor (Current Role)</li>
-                            <li>Data Analyst Intern, XYZ Corp.</li>
-                            <li>Software Developer, ABC Company</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-4 mb-4">
-                <div class="card shadow-sm">
-                    <div class="card-body resume" id="skills">
-                        <h4 class="card-title">Skills and Technologies</h4>
-                        <ul>
-                            <li>Python, R, MATLAB</li>
-                            <li>Graph Databases, LLMs, Insider Threat Databases</li>
-                            <li>Front-end Technologies: HTML, CSS, JavaScript</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="card resume-frame-wrap reveal">
+        <iframe class="resume-frame" src="templates/Resume.pdf#view=FitH&amp;toolbar=1" title="Justin Tran resume (PDF)"></iframe>
     </div>
 </div>
-<script>
-    // Ensure this function doesn't run multiple times
-    function initializeResumeSection() {
-        let projectSection = document.getElementById('content-project');
-        let resumeCards = document.querySelectorAll('.card-body.resume');  // Declare within the function scope
-        
-        resumeCards.forEach(resumeCard => {
-            // Remove previous event listeners to prevent multiple bindings
-            resumeCard.removeEventListener('click', resumeCardClickListener);
-            resumeCard.addEventListener('click', resumeCardClickListener);
-        });
-    }
-
-    function smoothScrollTo(element, duration = 1000) {
-        const start = window.pageYOffset;
-        const end = element.getBoundingClientRect().top + window.pageYOffset;
-        const distance = end - start;
-        let startTime = null;
-    
-        // Easing function for smooth scroll (easeInOutQuad)
-        function easing(t, b, c, d) {
-            t /= d / 2;
-            if (t < 1) return c / 2 * t * t + b;
-            t--;
-            return -c / 2 * (t * (t - 2) - 1) + b;
-        }
-    
-        // Scroll animation function
-        function animateScroll(timestamp) {
-            if (!startTime) startTime = timestamp;
-            const progress = timestamp - startTime;
-            const scroll = easing(progress, start, distance, duration);
-    
-            window.scrollTo(0, scroll);
-    
-            if (progress < duration) {
-                window.requestAnimationFrame(animateScroll);
-            }
-        }
-    
-        window.requestAnimationFrame(animateScroll);
-    }
-    
-    function resumeCardClickListener(e) {
-        e.preventDefault();  // Prevent the default anchor behavior
-    
-        // Remove 'active' class from all cards
-        let resumeCards = document.querySelectorAll('.card-body.resume');
-        let projectSection = document.getElementById('content-project');
-        resumeCards.forEach(item => item.classList.remove('active'));
-    
-        // Add 'active' class to clicked card
-        this.classList.add('active');
-        
-        // Load the corresponding content
-        loadContent(projectSection, this.id + 'content');
-        projectSection.style.display = 'block';
-    
-        // Add a timeout to delay the scroll action until after content is shown
-        setTimeout(function() {
-            // Scroll smoothly to the content section with a custom duration
-            smoothScrollTo(projectSection, 750); // Duration set to 1200ms (1.2 seconds)
-        }, 100); // Adjust the delay if needed
-    }
-
-    // Function to load HTML content into the content section dynamically
-    function loadContent(sect, buttonID) {
-        let url = 'templates/' + buttonID + '.html';
-
-        if (url) {
-            fetch(url)
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`Failed to load content for ${buttonID}`);
-                }
-                return response.text();
-            })
-            .then(content => {
-                sect.innerHTML = content;
-                // Reinitialize event listeners for newly loaded content
-                initializeResumeSection();
-            })
-            .catch(error => {
-                console.error(error);
-                sect.innerHTML = '<p>Sorry, content could not be loaded.</p>';
-            });
-        }
-    }
-
-    // Initial setup: Initialize the resume section
-    initializeResumeSection();
-
-</script>

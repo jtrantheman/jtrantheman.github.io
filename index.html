@@ -3,159 +3,122 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Justin Tran</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Justin Tran | Full Stack Data Scientist &amp; Software Engineer</title>
+    <meta name="description" content="Justin Tran is a full stack data scientist and software engineer at TENICA Global Solutions in Virginia, building cloud data platforms, geospatial analytics and AI tools for U.S. government and defense programs.">
+    <meta name="author" content="Justin Tran">
+    <link rel="canonical" href="https://jtrantheman.github.io/">
+    <meta name="theme-color" content="#09090b">
+    <meta name="color-scheme" content="dark">
+
+    <!-- Link previews (LinkedIn, Slack, iMessage, X) -->
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Justin Tran">
+    <meta property="og:url" content="https://jtrantheman.github.io/">
+    <meta property="og:title" content="Justin Tran | Full Stack Data Scientist &amp; Software Engineer">
+    <meta property="og:description" content="Cloud data platforms, geospatial analytics and AI tools for U.S. government and defense programs.">
+    <meta property="og:image" content="https://jtrantheman.github.io/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Justin Tran, full stack data scientist and software engineer">
+    <meta property="profile:first_name" content="Justin">
+    <meta property="profile:last_name" content="Tran">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Justin Tran | Full Stack Data Scientist &amp; Software Engineer">
+    <meta name="twitter:description" content="Cloud data platforms, geospatial analytics and AI tools for U.S. government and defense programs.">
+    <meta name="twitter:image" content="https://jtrantheman.github.io/og-image.png">
+
+    <!-- Icons: PNG for Safari, home-screen icon for iOS/Android -->
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+    <!-- Tells search engines who this site is about -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Justin Tran",
+        "alternateName": "Tri Justin Tran",
+        "url": "https://jtrantheman.github.io/",
+        "image": "https://jtrantheman.github.io/og-image.png",
+        "jobTitle": "Full Stack Data Scientist / Software Engineer",
+        "worksFor": { "@type": "Organization", "name": "TENICA Global Solutions" },
+        "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Virginia" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Centreville", "addressRegion": "VA", "addressCountry": "US" },
+        "knowsAbout": ["Data science", "Cloud infrastructure", "AWS", "Geospatial analytics", "Graph databases", "Zero-trust architecture", "Full stack development"],
+        "sameAs": [
+            "https://www.linkedin.com/in/justin-tran-5117151b5",
+            "https://github.com/jtrantheman"
+        ]
+    }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <header class="bg-dark text-white py-4">
-        <div class="container">
-            <h1 class="display-4 fw-bold mb-3">Justin Tran</h1>
-            <p class="lead mb-4">Full Stack Data Scientist<br>B.S in Biomedical Engineering at the University of Virginia</p>
-            <nav class="text-left">
-                <ul class="list-inline">
-                    <li class="list-inline-item"><button class="nav btn btn-light rounded-pill" id="home">Home</button></li>
-                    <li class="list-inline-item"><button class="nav btn btn-light rounded-pill" id="about">About</button></li>
-                    <li class="list-inline-item"><button class="nav btn btn-light rounded-pill" id="resume">Resume</button></li>
-                    <li class="dropdown list-inline-item">
-                        <button class="nav btn btn-light dropdown-toggle rounded-pill" id="projectsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            Projects
-                        </button>
-                        <ul class="dropdown-menu " aria-labelledby="projectsDropdown">
-                            <li><a class="dropdown-item" href="#" id="project1">Project 1</a></li>
-                            <li><a class="dropdown-item" href="#" id="project2">Project 2</a></li>
-                            <li><a class="dropdown-item" href="#" id="project3">Project 3</a></li>
-                        </ul>
-                    </li>
-                    <li class="list-inline-item"><button class="nav btn btn-light rounded-pill" id="contact">Contact</button></li>
-                    
-                </ul>
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <div class="load-bar" aria-hidden="true"></div>
+    <a class="skip-link" href="#content" data-skip>Skip to content</a>
+
+    <header class="site-header">
+        <div class="container header-row">
+            <a class="brand" href="#home" aria-label="Justin Tran, home">
+                <span class="brand-mark" aria-hidden="true">JT</span>
+                <span class="brand-name">Justin Tran</span>
+            </a>
+
+            <nav class="tabs" aria-label="Primary">
+                <span class="tab-hover" aria-hidden="true"></span>
+                <span class="tab-indicator" aria-hidden="true"></span>
+                <a class="tab" href="#home" data-page="home">Home</a>
+                <a class="tab" href="#about" data-page="about">About</a>
+                <a class="tab" href="#experience" data-page="experience">Experience</a>
+                <a class="tab" href="#projects" data-page="projects">Projects</a>
+                <a class="tab" href="#skills" data-page="skills">Skills</a>
+                <a class="tab" href="#resume" data-page="resume">Resume</a>
+                <a class="tab" href="#contact" data-page="contact">Contact</a>
             </nav>
+
+            <button class="cmd-btn" type="button" data-palette-open aria-haspopup="dialog" aria-label="Open command menu">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span class="cmd-label">Search</span>
+                <kbd data-mod>Ctrl K</kbd>
+            </button>
         </div>
     </header>
 
-    <!-- Dynamically Include HTML Content -->
-    <section id="content">
-        <!-- inject content here -->
-    </section>
-    <section id="content-project" style="display:none">
-        <!-- inject content here -->
-    </section>
+    <!-- Page content is injected here from templates/<page>.html -->
+    <main id="content" class="container" tabindex="-1"></main>
 
-    <footer class="bg-dark text-white py-3">
-        <div class="container text-center">
-            <p>&copy; 2024 Justin Tran. All rights reserved.</p>
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <p>&copy; <span id="year">2026</span> Justin Tran</p>
+            <p class="footer-time"><span class="live-dot" aria-hidden="true"></span>Centreville, VA &middot; <span data-clock>--:--</span> ET</p>
+            <p class="footer-links">
+                <a href="https://www.linkedin.com/in/justin-tran-5117151b5" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://github.com/jtrantheman" target="_blank" rel="noopener">GitHub</a>
+                <a href="mailto:justin1448393@gmail.com">Email</a>
+            </p>
         </div>
     </footer>
-    <!-- Bootstrap JS and dependencies -->
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const navButtons = document.querySelectorAll('.nav','.btn');
-            const dropDownItems = document.querySelectorAll('.dropdown-item');
-            const contentSection = document.getElementById('content');
-            const projectSection = document.getElementById('content-project')
 
-            // Function to handle the button click logic
-            function handleNavClick(button) {
-                // Remove active class from all buttons
-                navButtons.forEach(btn => btn.classList.remove('active'));
+    <!-- Command menu -->
+    <dialog class="palette" aria-label="Command menu">
+        <div class="palette-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input type="text" placeholder="Jump to a page or run a command" aria-label="Search commands"
+                   role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+            <kbd>Esc</kbd>
+        </div>
+        <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands"></ul>
+        <div class="palette-foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> navigate</span><span><kbd>&crarr;</kbd> open</span></div>
+    </dialog>
 
-                // Add active class to the clicked button
-                button.classList.add('active');
-                
-                // Load the corresponding content into the content section
-                if (button.id !== 'projectsDropdown') {
-                    loadContent(contentSection, button.id);
+    <div class="toast" role="status" aria-live="polite"></div>
 
-                    // Hide project sections
-                    projectSection.style.display = 'none'
-                }
-
-            }
-
-            // Function to load HTML content into the content section dynamically
-            function loadContent(sect, buttonID) {
-                let url = 'templates/' + buttonID + '.html';
-
-                // Fetch content from the appropriate HTML file based on button clicked
-                if (url) {
-                    fetch(url)
-                    .then(response => {
-                        if (!response.ok) {
-                            throw new Error(`Failed to load content for ${sectionId}`);
-                        }
-                        return response.text();
-                    })
-                    .then(content => {
-                        // Create a temporary div to parse the content
-                        let tempDiv = document.createElement('div');
-                        tempDiv.innerHTML = content;
-
-                        // Insert the content into the section
-                        sect.innerHTML = tempDiv.innerHTML;
-
-                        // Now, execute scripts from the injected content
-                        const newScripts = tempDiv.querySelectorAll('script');
-                        const promises = [];
-
-                        newScripts.forEach(script => {
-                            const newScript = document.createElement('script');
-                            
-                            if (script.src) {
-                                newScript.src = script.src;  // If the script has a src attribute, copy it
-                                promises.push(new Promise((resolve, reject) => {
-                                    newScript.onload = resolve;
-                                    newScript.onerror = reject;
-                                    document.body.appendChild(newScript); // Append the script to execute it
-                                }));
-                            } else {
-                                newScript.text = script.text; // Otherwise, use the inline text
-                                document.body.appendChild(newScript); // Append the inline script to execute it
-                            }
-                        });
-
-                        // Wait for all scripts to load and execute
-                        Promise.all(promises).then(() => {
-                            console.log("All scripts loaded and executed");
-                        }).catch((error) => {
-                            console.error("Error loading scripts: ", error);
-                        });
-                    })
-                    .catch(error => {
-                        console.error(error);
-                        sect.innerHTML = '<p>Sorry, content could not be loaded.</p>';
-                    });
-                }
-            }
-
-            // Simulate a click on the 'home' button to load the home page initially
-            handleNavClick(navButtons[0]);
-            
-            // Add event listeners to all buttons
-            navButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    handleNavClick(this);
-                });
-            });
-
-            // Add event listeners for the dropdown items (projects)
-            const projectItems = document.querySelectorAll('.dropdown-item');
-            projectItems.forEach(projectItem => {
-                projectItem.addEventListener('click', function(e) {
-                    e.preventDefault();  // Prevent the default anchor behavior
-                    dropDownItems.forEach(item => item.classList.remove('active'));
-                    projectItem.classList.add('active');
-                    loadContent(contentSection, projectItem.id)
-                    loadContent(projectSection, projectItem.id+'content')
-                    projectSection.style.display = 'block'
-
-                });
-            });
-        });
-    </script>
+    <script src="project-art.js" defer></script>
+    <script src="app.js" defer></script>
 </body>
 </html>
-
